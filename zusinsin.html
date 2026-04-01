@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>租兴兴 · 智能机器人租赁 | 未来科技租赁平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050b1a;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Poppins', sans-serif;
+            color: #eef5ff;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* 动态粒子网格背景 (科技感) */
+        .tech-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 20% 30%, #0a1028, #030617);
+        }
+
+        .tech-bg::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* 闪烁光晕 */
+        .glow-orb {
+            position: fixed;
+            width: 60vmax;
+            height: 60vmax;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 180, 255, 0.15) 0%, rgba(0, 30, 80, 0) 70%);
+            top: -20%;
+            right: -20%;
+            z-index: -1;
+            filter: blur(60px);
+            animation: floatGlow 12s infinite alternate;
+        }
+
+        .glow-orb2 {
+            left: -15%;
+            bottom: -10%;
+            top: auto;
+            background: radial-gradient(circle, rgba(255, 60, 172, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            animation-duration: 18s;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            100% { transform: translate(5%, 5%) scale(1.2); opacity: 0.8; }
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+        }
+
+        .logo {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #FFFFFF, #0cf, #7a2eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(0, 204, 255, 0.4);
+        }
+
+        .logo span {
+            font-weight: 300;
+            font-size: 1rem;
+            background: none;
+            color: #0cf;
+            text-shadow: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 42px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #ccf4ff;
+            font-weight: 500;
+            font-size: 1.05rem;
+            transition: 0.3s;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #0cf;
+            text-shadow: 0 0 6px #0cf;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, #0cf, #a55eff);
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* 按钮样式 */
+        .btn-rental {
+            background: linear-gradient(95deg, #0a6cff, #b014ff);
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 0 12px rgba(0, 108, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        .btn-rental:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 22px #0cf;
+            background: linear-gradient(95deg, #1a7cff, #c02aff);
+        }
+
+        /* Hero 区域 */
+        .hero {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 85vh;
+            gap: 40px;
+            padding: 40px 0 80px;
+        }
+
+        .hero-left {
+            flex: 1.2;
+        }
+
+        .hero-badge {
+            background: rgba(0, 204, 255, 0.2);
+            backdrop-filter: blur(8px);
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            border-left: 3px solid #0cf;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+
+        .hero-left h1 {
+            font-size: 3.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            background: linear-gradient(145deg, #ffffff, #7bc5ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .hero-left p {
+            font-size: 1.2rem;
+            color: #b9e2ff;
+            max-width: 550px;
+            margin-bottom: 32px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 28px;
+        }
+        .stat-item h3 {
+            font-size: 2rem;
+            color: #0cf;
+        }
+        .stat-item p {
+            font-size: 0.9rem;
+            color: #8bb5d0;
+        }
+
+        .hero-right {
+            flex: 0.9;
+            background: rgba(12, 25, 55, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 24px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+            transition: transform 0.3s;
+        }
+
+        .hero-right:hover {
+            transform: translateY(-8px);
+            border-color: #0cf;
+        }
+
+        .robot-preview {
+            width: 100%;
+            background: radial-gradient(circle at 30% 20%, #102544, #010514);
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .robot-icon {
+            font-size: 8rem;
+            filter: drop-shadow(0 0 12px cyan);
+        }
+
+        .robot-feature {
+            font-size: 0.85rem;
+            background: #0a102ecc;
+            padding: 10px 16px;
+            border-radius: 40px;
+            margin-top: 15px;
+            width: fit-content;
+        }
+
+        /* 服务卡片区 */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin: 70px 0 40px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .section-title span {
+            background: linear-gradient(120deg, #0cf, #c26eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: rgba(6, 15, 35, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 32px 24px;
+            border: 1px solid rgba(0, 204, 255, 0.2);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .card:hover {
+            border-color: #0cf;
+            box-shadow: 0 0 28px rgba(0, 204, 255, 0.2);
+            transform: translateY(-6px);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+        }
+        .card p {
+            color: #bdd4ff;
+        }
+
+        /* 机器人型号展示区 */
+        .robots-showcase {
+            background: radial-gradient(ellipse at top, #0a1438, transparent);
+            border-radius: 56px;
+            padding: 40px 20px;
+            margin: 40px 0;
+            border: 1px solid rgba(0, 255, 200, 0.2);
+        }
+
+        .robots-flex {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .robot-card {
+            background: #030a1e80;
+            border-radius: 36px;
+            padding: 20px 30px;
+            width: 200px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(0,255,200,0.25);
+            transition: 0.2s;
+        }
+        .robot-card .robot-emoj {
+            font-size: 3.5rem;
+        }
+        .robot-card h4 {
+            margin: 12px 0 6px;
+            font-size: 1.4rem;
+        }
+
+        /* 租赁CALL TO ACTION */
+        .cta-section {
+            text-align: center;
+            background: linear-gradient(135deg, #0b112f, #02061a);
+            border-radius: 64px;
+            padding: 64px 32px;
+            margin: 70px 0;
+            border: 1px solid #2f3f7e;
+        }
+        .cta-section h2 {
+            font-size: 2.4rem;
+            margin-bottom: 20px;
+        }
+        .cta-btn {
+            background: white;
+            color: #0a0f2a;
+            border: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 14px 42px;
+            border-radius: 60px;
+            margin-top: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 16px #0cf;
+        }
+        .cta-btn:hover {
+            transform: scale(1.02);
+            background: #0cf;
+            color: #010514;
+            box-shadow: 0 0 26px cyan;
+        }
+
+        /* 页脚 */
+        footer {
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 40px 0 30px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: #7f99cc;
+        }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .navbar {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .nav-links {
+                gap: 28px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hero-left h1 {
+                font-size: 2.6rem;
+            }
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero-stats {
+                justify-content: center;
+            }
+            .container {
+                padding: 0 24px;
+            }
+        }
+        /* 科技线条装饰 */
+        .corner-glow {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0,200,255,0.1) 0%, rgba(0,0,0,0) 80%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        button {
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+<div class="tech-bg"></div>
+<div class="glow-orb"></div>
+<div class="glow-orb glow-orb2"></div>
+<div class="corner-glow"></div>
+
+<div class="container">
+    <!-- 导航条 -->
+    <nav class="navbar">
+        <div class="logo">租兴兴<span>™</span></div>
+        <ul class="nav-links">
+            <li><a href="#" class="active" id="nav-home">首页</a></li>
+            <li><a href="#" id="nav-robots">机器人库</a></li>
+            <li><a href="#" id="nav-solutions">解决方案</a></li>
+            <li><a href="#" id="nav-about">关于我们</a></li>
+            <li><a href="#" id="nav-contact">合作咨询</a></li>
+        </ul>
+        <button class="btn-rental" id="quickRentBtn">立即租赁 →</button>
+    </nav>
+
+    <!-- 主视觉区域 -->
+    <section class="hero" id="heroSection">
+        <div class="hero-left">
+            <div class="hero-badge">⚡ 新一代智能机器人租赁平台</div>
+            <h1>用AI重新定义<br>机器人即服务</h1>
+            <p>租兴兴为企业提供全场景机器人灵活租赁方案，仓储物流、商业服务、迎宾讲解，一站式解决人力成本难题。</p>
+            <div class="hero-stats">
+                <div class="stat-item"><h3>500+</h3><p>企业客户</p></div>
+                <div class="stat-item"><h3>20+</h3><p>机器人品类</p></div>
+                <div class="stat-item"><h3>24/7</h3><p>专属支持</p></div>
+            </div>
+            <button class="btn-rental" style="margin-top: 28px; padding: 12px 36px; font-size: 1rem;">探索机型 →</button>
+        </div>
+        <div class="hero-right">
+            <div class="robot-preview">
+                <div class="robot-icon">⚡</div>
+                <div class="robot-feature">「擎天 · 智能协作机器人」 搭载AI多模态感知</div>
+                <div style="margin-top: 16px; font-size: 0.8rem; color: #0cf;">日租低至 ¥299 起</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心服务卡片 -->
+    <div class="section-title"><span>尖端科技 · 租赁无忧</span></div>
+    <div class="cards-grid">
+        <div class="card"><div class="card-icon"></div><h3>灵活租期</h3><p>日租/周租/月租，随需而变，降低资产风险，设备迭代零压力。</p></div>
+        <div class="card"><div class="card-icon">️</div><h3>全托管运维</h3><p>7x24h 远程监控+主动维保，软件OTA升级，无需技术人员驻场。</p></div>
+        <div class="card"><div class="card-icon"></div><h3>AI效能升级</h3><p>机器人集成大模型，实时数据分析，让业务效率提升60%以上。</p></div>
+    </div>
+
+    <!-- 机器人库展示区 -->
+    <div class="robots-showcase" id="robotShowcase">
+        <div style="text-align:center;"><span style="font-size: 1.8rem; font-weight:bold;"> 明星租赁机型</span><br><span style="color:#0cf;">即租即用 · 全国部署</span></div>
+        <div class="robots-flex">
+            <div class="robot-card"><div class="robot-emoj"></div><h4>物流AGV</h4><p>载重800kg</p><span style="font-size:12px;">自动搬运/分拣</span></div>
+            <div class="robot-card"><div class="robot-emoj">‍</div><h4>迎宾导览</h4><p>多语言交互</p><span style="font-size:12px;">展厅/酒店首选</span></div>
+            <div class="robot-card"><div class="robot-emoj"></div><h4>商用清洁</h4><p>自主规划路径</p><span style="font-size:12px;">写字楼/商场</span></div>
+            <div class="robot-card"><div class="robot-emoj">⚙️</div><h4>安防巡检</h4><p>热感+夜视</p><span style="font-size:12px;">园区/工厂</span></div>
+        </div>
+    </div>
+
+    <!-- 解决方案区块 -->
+    <div class="section-title" id="solutionsTitle"><span>行业解决方案</span></div>
+    <div class="cards-grid">
+        <div class="card"><div class="card-icon"></div><h3>智慧零售</h3><p>促销机器人+库存盘点，提升顾客互动与门店运营效率。</p></div>
+        <div class="card"><div class="card-icon"></div><h3>医疗服务</h3><p>药品配送、消毒运输机器人，降低交叉感染风险。</p></div>
+        <div class="card"><div class="card-icon"></div><h3>智能制造</h3><p>协作机器人上下料、无人叉车租赁，柔性生产新选择。</p></div>
+    </div>
+
+    <!-- CTA 租赁专区 -->
+    <div class="cta-section" id="contactArea">
+        <h2>开启智能生产力时代</h2>
+        <p style="font-size: 1.2rem; max-width: 600px; margin: 0 auto;">联系租兴兴专家，获取免费机器人试用方案与报价</p>
+        <button class="cta-btn" id="contactCtaBtn"> 立即预约咨询</button>
+        <p style="margin-top: 24px;"> 400-882-ROBO  |  ✉️ hi@zuxingxing.com</p>
+    </div>
+
+    <footer>
+        <div>© 2025 租兴兴科技 | 让机器人触手可及</div>
+        <div>智能租赁 · 极速部署 · 全生命周期服务</div>
+    </footer>
+</div>
+
+<!-- 模拟交互 + 平滑滚动/导航高亮 + 弹窗提醒（纯前端演示）-->
+<script>
+    (function() {
+        // 导航高亮与简单“页面导航”效果（单页demo，仅模拟视觉反馈及滚动至对应区块）
+        const navLinks = document.querySelectorAll('.nav-links a');
+        const sections = {
+            home: document.getElementById('heroSection'),
+            robots: document.getElementById('robotShowcase'),
+            solutions: document.getElementById('solutionsTitle'),
+            about: document.getElementById('contactArea'),
+            contact: document.getElementById('contactArea')
+        };
+        
+        function removeActiveClass() {
+            navLinks.forEach(link => link.classList.remove('active'));
+        }
+        
+        function setActiveById(id) {
+            removeActiveClass();
+            const targetLink = document.querySelector(`.nav-links a[data-nav="${id}"]`);
+            if(targetLink) targetLink.classList.add('active');
+        }
+        
+        // 给每个导航加上data-nav属性
+        const mapping = {
+            'nav-home': 'home',
+            'nav-robots': 'robots',
+            'nav-solutions': 'solutions',
+            'nav-about': 'about',
+            'nav-contact': 'contact'
+        };
+        
+        for(let [btnId, sectionKey] of Object.entries(mapping)) {
+            const btn = document.getElementById(btnId);
+            if(btn) {
+                btn.setAttribute('data-nav', sectionKey);
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetSection = sections[sectionKey];
+                    if(targetSection) {
+                        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    } else if(sectionKey === 'solutions') {
+                        document.querySelector('.section-title span')?.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    removeActiveClass();
+                    btn.classList.add('active');
+                });
+            }
+        }
+        
+        // 立即租赁按钮和cta按钮的toast效果 + 模拟咨询
+        const quickRent = document.getElementById('quickRentBtn');
+        const ctaBtn = document.getElementById('contactCtaBtn');
+        const exploreBtn = document.querySelector('.hero-left .btn-rental');
+        
+        function showDemoAlert(message) {
+            // 创建科技感临时弹窗
+            const toast = document.createElement('div');
+            toast.innerText = message;
+            toast.style.position = 'fixed';
+            toast.style.bottom = '30px';
+            toast.style.left = '50%';
+            toast.style.transform = 'translateX(-50%)';
+            toast.style.backgroundColor = '#0a102fe0';
+            toast.style.backdropFilter = 'blur(16px)';
+            toast.style.border = '1px solid #0cf';
+            toast.style.color = '#0cf';
+            toast.style.padding = '14px 28px';
+            toast.style.borderRadius = '60px';
+            toast.style.fontWeight = '500';
+            toast.style.zIndex = '9999';
+            toast.style.fontSize = '1rem';
+            toast.style.boxShadow = '0 0 20px rgba(0,204,255,0.4)';
+            toast.style.fontFamily = 'inherit';
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 500);
+            }, 2300);
+        }
+        
+        if(quickRent) {
+            quickRent.addEventListener('click', () => {
+                showDemoAlert(' 租赁咨询通道开启 · 专属顾问将联系您（演示版）');
+            });
+        }
+        if(ctaBtn) {
+            ctaBtn.addEventListener('click', () => {
+                showDemoAlert(' 感谢关注租兴兴！演示官网，正式租赁请拨打400热线~');
+            });
+        }
+        if(exploreBtn) {
+            exploreBtn.addEventListener('click', () => {
+                const robotSection = document.getElementById('robotShowcase');
+                if(robotSection) robotSection.scrollIntoView({ behavior: 'smooth' });
+                removeActiveClass();
+                const robotNav = document.querySelector('.nav-links a[data-nav="robots"]');
+                if(robotNav) robotNav.classList.add('active');
+            });
+        }
+        
+        // 滚动监听，更新导航高亮
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY + 150;
+            let activeFound = false;
+            for(let [key, element] of Object.entries(sections)) {
+                if(element && element.offsetTop <= scrollPos && element.offsetTop + element.offsetHeight > scrollPos) {
+                    const correspondingNav = document.querySelector(`.nav-links a[data-nav="${key}"]`);
+                    if(correspondingNav) {
+                        removeActiveClass();
+                        correspondingNav.classList.add('active');
+                        activeFound = true;
+                    }
+                    break;
+                }
+            }
+            // 处理solutions特殊区域 (因为solution标题没有独立section但接近卡片)
+            if(!activeFound) {
+                const solTitle = document.querySelector('.section-title span');
+                if(solTitle && solTitle.getBoundingClientRect().top < 250 && solTitle.getBoundingClientRect().bottom > 50) {
+                    removeActiveClass();
+                    const solNav = document.querySelector('.nav-links a[data-nav="solutions"]');
+                    if(solNav) solNav.classList.add('active');
+                    activeFound = true;
+                }
+            }
+            if(!activeFound && window.scrollY < 100) {
+                removeActiveClass();
+                const homeNav = document.querySelector('.nav-links a[data-nav="home"]');
+                if(homeNav) homeNav.classList.add('active');
+            }
+        });
+        
+        // 主动触发一次首页高亮
+        const homeDefault = document.querySelector('.nav-links a[data-nav="home"]');
+        if(homeDefault) homeDefault.classList.add('active');
+        
+        // 添加简单的鼠标跟随科技光效 (可选)
+        const body = document.body;
+        let glowElement = document.createElement('div');
+        glowElement.style.position = 'fixed';
+        glowElement.style.width = '300px';
+        glowElement.style.height = '300px';
+        glowElement.style.background = 'radial-gradient(circle, rgba(0,180,255,0.08) 0%, rgba(0,0,0,0) 70%)';
+        glowElement.style.pointerEvents = 'none';
+        glowElement.style.borderRadius = '50%';
+        glowElement.style.zIndex = '0';
+        glowElement.style.transition = 'transform 0.05s linear';
+        document.body.appendChild(glowElement);
+        document.addEventListener('mousemove', (e) => {
+            glowElement.style.transform = `translate(${e.clientX - 150}px, ${e.clientY - 150}px)`;
+        });
+    })();
+</script>
+</body>
+</html>
